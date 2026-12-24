@@ -1,0 +1,8 @@
+Origin: 不单单是有点万能的太阳
+Label: 不单单是有点万能的太阳
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm iphoneos-arm64 iphoneos-arm64e
+Components: main
+Description: 个人自用与分享的 iOS 越狱软件源，全面支持 Rootful、Rootless 及 RootHide 架构。

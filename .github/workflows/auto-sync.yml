@@ -1,0 +1,37 @@
+name: Auto Sync Jailbreak Repos
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 18 * * *'
+  push:
+    paths:
+      - 'local_debs/**'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run sync script
+        run: python sync_multi_repos.py
+
+      - name: Commit and push updates
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update packages index" && git push)

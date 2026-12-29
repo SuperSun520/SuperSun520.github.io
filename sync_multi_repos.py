@@ -71,6 +71,7 @@ UPSTREAM_REPOS = {
             "X-Machine": "iPhone14,2",
             "X-Unique-ID": "0000000000000000000000000000000000000000",
             "X-Firmware": "16.5",
+        },
     },
     "季伯之家源": {
         "url": "https://sini921.github.io",

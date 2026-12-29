@@ -123,13 +123,15 @@ def scan_local_debs(local_dir):
 
             pkg_id = pkg_match.group(1).strip()
             pkg_ver = ver_match.group(1).strip()
+            local_pkg_id = f"local.{pkg_id}"  # 添加 local. 前缀，使其与上游源插件在 Sileo 中独立并存
             size, md5_val, sha1_val, sha256_val = get_hashes(full_path)
 
             cleaned_lines = [
                 line for line in control_text.splitlines()
-                if not line.startswith(("Filename:", "Size:", "MD5sum:", "SHA1:", "SHA256:", "Section:"))
+                if not line.startswith(("Package:", "Filename:", "Size:", "MD5sum:", "SHA1:", "SHA256:", "Section:"))
             ]
             cleaned_lines.extend([
+                f"Package: {local_pkg_id}",
                 "Section: 自有归档",
                 f"Filename: {rel_path}",
                 f"Size: {size}",
@@ -138,8 +140,9 @@ def scan_local_debs(local_dir):
                 f"SHA256: {sha256_val}",
             ])
 
-            local_packages[(pkg_id, pkg_ver)] = "\n".join(cleaned_lines)
-            print(f"  [自有归档] {pkg_id} ({pkg_ver}) -> {rel_path}")
+            local_packages[(local_pkg_id, pkg_ver)] = "\n".join(cleaned_lines)
+            print(f"  [自有归档] 已收录: {local_pkg_id} ({pkg_ver}) -> {rel_path}")
+
 
     return local_packages
 

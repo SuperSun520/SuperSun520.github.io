@@ -1,17 +1,3 @@
-
-    "电话助手源": "",
-    "老牌猫源": "",
-    "px86源": "",
-    "Hello真皮源": "",
-    "iosdump源": "",
-    "来了老弟源": "",
-    "乌贼力量源": "",
-    "赵楠源": "",
-    "刀刀源": "",
-    #"lenglengyu源": "h",
-    "季伯之家源": "", 
-    #"CyPwn源": "",
-    "搬运工源": "",
 import bz2
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import gzip

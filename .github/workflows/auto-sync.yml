@@ -27,7 +27,8 @@ jobs:
         run: pip install requests
 
       - name: Run sync script
-        run: python sync_multi_repos.py
+        timeout-minutes: 45
+        run: python -u sync_multi_repos.py
 
       - name: Commit and push updates
         run: |

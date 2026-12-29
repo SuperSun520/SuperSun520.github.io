@@ -1,4 +1,5 @@
 import bz2
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import gzip
 import hashlib
 import io
@@ -6,7 +7,6 @@ import os
 import re
 import subprocess
 import tarfile
-import time
 from urllib.parse import urljoin
 import requests
 
@@ -32,12 +32,13 @@ UPSTREAM_REPOS = {
 }
 
 # ==========================================
-# 2. 目录与安全限制配置
+# 2. 核心参数配置
 # ==========================================
 MIRROR_DIR = "."
 SYNC_DEBS_DIR = os.path.join(MIRROR_DIR, "debs")
 LOCAL_DEBS_DIR = os.path.join(MIRROR_DIR, "local_debs")
 MAX_FILE_SIZE_MB = 95
+MAX_WORKERS = 8
 
 HEADERS = {
     "User-Agent": "Sileo/2.5 CoreFoundation/1946.102 Darwin/22.6.0",
@@ -92,8 +93,8 @@ def extract_deb_control(deb_path):
                                 extracted = tar.extractfile(member)
                                 if extracted:
                                     return extracted.read().decode("utf-8", errors="ignore").strip()
-    except Exception as e:
-        print(f"  [警告] 解析本地 DEB 失败 ({deb_path}): {e}")
+    except Exception:
+        pass
     return None
 
 def scan_local_debs(local_dir):
@@ -140,7 +141,6 @@ def scan_local_debs(local_dir):
     return local_packages
 
 def fetch_upstream_packages(repo_url):
-    # 确保源地址以 / 结尾，避免 urljoin 路径拼接错误
     if not repo_url.endswith("/"):
         repo_url += "/"
 
@@ -150,7 +150,7 @@ def fetch_upstream_packages(repo_url):
         "dists/stable/main/binary-iphoneos-arm64/Packages.bz2",
     ]
     try:
-        r_resp = requests.get(urljoin(repo_url, "Release"), headers=HEADERS, timeout=10)
+        r_resp = requests.get(urljoin(repo_url, "Release"), headers=HEADERS, timeout=(8, 10))
         if r_resp.status_code == 200 and "Suite:" in r_resp.text:
             matches = re.findall(r'\s+([^\s]+Packages(?:\.bz2|\.gz)?)', r_resp.text)
             if matches:
@@ -161,7 +161,7 @@ def fetch_upstream_packages(repo_url):
     for path in candidates:
         url = urljoin(repo_url, path)
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=15)
+            resp = requests.get(url, headers=HEADERS, timeout=(8, 15))
             if resp.status_code == 200 and not resp.content[:15].lower().startswith(b"<!doctype"):
                 if path.endswith(".bz2"):
                     return bz2.decompress(resp.content).decode("utf-8", errors="ignore")
@@ -172,12 +172,30 @@ def fetch_upstream_packages(repo_url):
             pass
     return None
 
-def sync_all_repos(repo_dict):
+def download_worker(task):
+    pkg_id, pkg_ver, upstream_url, local_path, index_rel_path, new_block = task
+    try:
+        resp = requests.get(upstream_url, headers=HEADERS, stream=True, timeout=(8, 15))
+        if resp.status_code == 200:
+            with open(local_path, "wb") as f:
+                for chunk in resp.iter_content(chunk_size=16384):
+                    f.write(chunk)
+            if os.path.getsize(local_path) > MAX_FILE_SIZE_MB * 1024 * 1024:
+                os.remove(local_path)
+                return False, task
+            return True, task
+    except Exception:
+        if os.path.exists(local_path):
+            try:
+                os.remove(local_path)
+            except Exception:
+                pass
+    return False, task
+    def sync_all_repos(repo_dict):
     os.makedirs(SYNC_DEBS_DIR, exist_ok=True)
     merged_packages = scan_local_debs(LOCAL_DEBS_DIR)
     local_count = len(merged_packages)
 
-    # 记录所有合法的相对路径（如 "debs/搬运工源/xxx.deb"）用于后续清理
     valid_rel_paths = set()
     total_new = 0
 
@@ -192,12 +210,12 @@ def sync_all_repos(repo_dict):
             print(f"  [失败] 无法获取 [{repo_name}] 的索引")
             continue
 
-        # 为当前源建立专属子文件夹
         repo_sub_dir = os.path.join(SYNC_DEBS_DIR, repo_name)
         os.makedirs(repo_sub_dir, exist_ok=True)
 
         blocks = index_text.strip().split("\n\n")
         skipped_dup = 0
+        download_tasks = []
 
         for block in blocks:
             pkg_match = re.search(r"^Package:\s*(.+)$", block, re.M)
@@ -215,7 +233,7 @@ def sync_all_repos(repo_dict):
             pkg_ver = ver_match.group(1).strip()
             unique_key = (pkg_id, pkg_ver)
 
-            # 优先级核心判断：若高优先级源（或本地归档）已收录同版本插件，直接跳过
+            # 仅当包名和版本号完全一致时跳过，不同版本允许共存
             if unique_key in merged_packages:
                 skipped_dup += 1
                 continue
@@ -227,6 +245,9 @@ def sync_all_repos(repo_dict):
 
             upstream_deb_url = urljoin(repo_url, rel_path)
             expected_sha256 = sha256_match.group(1).lower() if sha256_match else None
+            new_block = re.sub(
+                r"^Filename:\s*.+$", f"Filename: {index_rel_path}", block, flags=re.M
+            )
 
             need_download = True
             if os.path.exists(local_deb_path) and os.path.getsize(local_deb_path) > 0:
@@ -237,32 +258,33 @@ def sync_all_repos(repo_dict):
                     need_download = False
 
             if need_download:
-                print(f"  [下载] {pkg_id} ({pkg_ver}) -> {repo_name}/")
-                try:
-                    resp = requests.get(upstream_deb_url, headers=HEADERS, stream=True, timeout=(10, 15))
-                    if resp.status_code == 200:
-                        with open(local_deb_path, "wb") as f:
-                            for chunk in resp.iter_content(chunk_size=8192):
-                                f.write(chunk)
-                        if os.path.getsize(local_deb_path) > MAX_FILE_SIZE_MB * 1024 * 1024:
-                            os.remove(local_deb_path)
-                            continue
-                        total_new += 1
-                        time.sleep(0.2)
-                    else:
-                        continue
-                except Exception:
-                    continue
+                download_tasks.append((pkg_id, pkg_ver, upstream_deb_url, local_deb_path, index_rel_path, new_block))
+            else:
+                valid_rel_paths.add(index_rel_path)
+                merged_packages[unique_key] = new_block
 
-            valid_rel_paths.add(index_rel_path)
-            new_block = re.sub(
-                r"^Filename:\s*.+$", f"Filename: {index_rel_path}", block, flags=re.M
-            )
-            merged_packages[unique_key] = new_block
+        # 8 线程并发下载当前源的新文件
+        if download_tasks:
+            print(f"  [并发下载] 发现 {len(download_tasks)} 个新插件，启动 {MAX_WORKERS} 线程拉取...")
+            repo_downloaded = 0
+            with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+                futures = [executor.submit(download_worker, t) for t in download_tasks]
+                for future in as_completed(futures):
+                    success, task = future.result()
+                    if success:
+                        pkg_id, pkg_ver, _, _, index_rel_path, new_block = task
+                        valid_rel_paths.add(index_rel_path)
+                        merged_packages[(pkg_id, pkg_ver)] = new_block
+                        repo_downloaded += 1
+                        total_new += 1
+                        if repo_downloaded % 50 == 0:
+                            print(f"    -> [{repo_name}] 已完成 {repo_downloaded}/{len(download_tasks)}")
+            print(f"  [完成] [{repo_name}] 成功下载 {repo_downloaded}/{len(download_tasks)} 个")
 
         if skipped_dup > 0:
-            print(f"  [去重] 已跳过 {skipped_dup} 个高优先级源中已存在的重复插件")
-    # 递归清理 debs/ 所有子目录中已过期或被高优先级源替代的旧 deb 文件
+            print(f"  [去重] 已跳过 {skipped_dup} 个高优先级源中已存在的同版本插件")
+
+    # 递归清理 debs/ 所有子目录中已过期的旧 deb 文件
     for root, _, files in os.walk(SYNC_DEBS_DIR):
         for file in files:
             if file.endswith(".deb"):
@@ -291,7 +313,7 @@ def sync_all_repos(repo_dict):
             "Suite: stable\n"
             "Version: 1.0\n"
             "Codename: ios\n"
-            "Architectures: iphoneos-arm iphoneos-arm64\n"
+            "Architectures: iphoneos-arm iphoneos-arm64 iphoneos-arm64e\n"
             "Components: main\n"
             "Description: Combined personal archive and auto-synced upstream repos\n"
         )

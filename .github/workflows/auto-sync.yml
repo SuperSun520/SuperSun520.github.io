@@ -30,9 +30,24 @@ jobs:
         timeout-minutes: 45
         run: python -u sync_multi_repos.py
 
-      - name: Commit and push updates
+      - name: Configure Git and Push in Batches
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
+          git config --local http.postBuffer 524288000
+          git config --local core.compression 0
+
+          # 1. 先按每个源的子目录分批提交并推送，彻底避免单次推送体积过大触发 HTTP 500
+          if [ -d "debs" ]; then
+            for dir in debs/*/; do
+              if [ -d "$dir" ]; then
+                echo "正在分批推送目录: $dir"
+                git add "$dir"
+                git diff --quiet && git diff --staged --quiet || (git commit -m "chore: sync $dir" && git push)
+              fi
+            done
+          fi
+
+          # 2. 最后提交本地归档目录以及生成的 Packages / Release 索引文件
           git add .
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update packages index" && git push)

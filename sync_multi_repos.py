@@ -1,3 +1,17 @@
+
+    "电话助手源": "",
+    "老牌猫源": "",
+    "px86源": "",
+    "Hello真皮源": "",
+    "iosdump源": "",
+    "来了老弟源": "",
+    "乌贼力量源": "",
+    "赵楠源": "",
+    "刀刀源": "",
+    #"lenglengyu源": "h",
+    "季伯之家源": "", 
+    #"CyPwn源": "",
+    "搬运工源": "",
 import bz2
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import gzip
@@ -7,47 +21,85 @@ import os
 import re
 import subprocess
 import tarfile
+import time
 from urllib.parse import urljoin
 import requests
 
 # ==========================================
-# 1. 上游源列表（按优先级从高到低排列，越靠前优先级越高）
-# 格式为 "文件夹名称": "源地址"
-# ==========================================
-UPSTREAM_REPOS = {
-    # --- 第一梯队：作者官方源 / 精品独立源（优先级最高） ---
-    "电话助手源": "https://apt.htv123.com/",
-    "老牌猫源": "https://apt.25mao.com/",
-    "px86源": "https://repo.px86.dev/",
-    "Hello真皮源": "https://rootless.002599.xyz/",
-    "iosdump源": "https://iosdumpzzz.github.io/iosdump.repo/",
-    "来了老弟源": "https://laileld.github.io/repo/",
-    "乌贼力量源": "https://lclrc.github.io/repo/",
-    "赵楠源": "https://invalidunit.github.io/repo/",
-    "刀刀源": "https://xiangfeidexiaohuo.github.io/",
-    #"lenglengyu源": "https://lenglengyu.com/",
-    "季伯之家源": "https://sini921.github.io", 
-    #"CyPwn源": "https://repo.cypwn.xyz/",
-    "搬运工源": "https://byg.iosios.net/",
-}
-
-# ==========================================
-# 2. 核心参数配置
+# 1. 全局默认同步参数配置
 # ==========================================
 MIRROR_DIR = "."
 SYNC_DEBS_DIR = os.path.join(MIRROR_DIR, "debs")
 LOCAL_DEBS_DIR = os.path.join(MIRROR_DIR, "local_debs")
-MAX_FILE_SIZE_MB = 95
-MAX_WORKERS = 8
 
-HEADERS = {
-    "User-Agent": "Cydia/1.1.36 CFNetwork/1404.0.5 Darwin/22.3.0",
+DEFAULT_MAX_FILE_SIZE_MB = 95    # 默认单文件大小上限 (MB)
+DEFAULT_MAX_WORKERS = 6          # 默认并发下载线程数
+MAX_NEW_PER_REPO = 500           # 每个源每次运行最多新下载的插件数（已存在的跳过不计入，剩余下次继续）
+
+DEFAULT_HEADERS = {
+    "User-Agent": "Sileo/2.5 CoreFoundation/1946.102 Darwin/22.6.0",
     "X-Machine": "iPhone14,2",
     "X-Unique-ID": "8843d7f92416211de9ebb963ff4ce28125932878",
     "X-Firmware": "16.5",
-    "Referer": "https://byg.iosios.net/",
 }
 
+# ==========================================
+# 2. 上游源列表（支持针对特定源独立配置请求头、线程数、超时和体积限制）
+# ==========================================
+UPSTREAM_REPOS = {
+    "电话助手源": {
+        "url": "https://apt.htv123.com/",
+    },
+    "老牌猫源": {
+        "url": "https://apt.25mao.com/",
+    },
+    "px86源": {
+        "url": "https://repo.px86.dev/",
+    },
+    "Hello真皮源": {
+        "url": "https://rootless.002599.xyz/",
+    },
+    "iosdump源": {
+        "url": "https://iosdumpzzz.github.io/iosdump.repo/",
+    },
+    "来了老弟源": {
+        "url": "https://laileld.github.io/repo/",
+    },
+    "乌贼力量源": {
+        "url": "https://lclrc.github.io/repo/",
+    },
+    "赵楠源": {
+        "url": "https://invalidunit.github.io/repo/",
+    },
+    "刀刀源": {
+        "url": "ttps://xiangfeidexiaohuo.github.io/",
+    },
+    "lenglengyu源": {
+        "url": "https://lenglengyu.com/",
+        "workers": 2,
+        "timeout": (5, 8),
+        "max_size_mb": 15,
+        "max_new": 200,
+    },
+    "季伯之家源": {
+        "url": "https://sini921.github.io",
+    },
+    "CyPwn源": {
+        "url": "https://repo.cypwn.xyz/",
+        "max_new": 500,
+    },
+    "搬运工源": {
+        "url": "https://byg.iosios.net/",
+        "workers": 2,
+        "delay": 0.4,
+        "headers": {
+            "User-Agent": "Cydia/1.1.36 CFNetwork/1404.0.5 Darwin/22.3.0",
+            "X-Machine": "iPhone14,2",
+            "X-Unique-ID": "8843d7f92416211de9ebb963ff4ce28125932878",
+            "X-Firmware": "16.5",
+            "Referer": "https://iosios.net",
+        },
+}
 
 def get_hashes(filepath):
     md5 = hashlib.md5()
@@ -118,20 +170,30 @@ def scan_local_debs(local_dir):
 
             pkg_match = re.search(r"^Package:\s*(.+)$", control_text, re.M)
             ver_match = re.search(r"^Version:\s*(.+)$", control_text, re.M)
+            name_match = re.search(r"^Name:\s*(.+)$", control_text, re.M)
+            arch_match = re.search(r"^Architecture:\s*(.+)$", control_text, re.M)
+
             if not (pkg_match and ver_match):
                 continue
 
             pkg_id = pkg_match.group(1).strip()
             pkg_ver = ver_match.group(1).strip()
-            local_pkg_id = f"local.{pkg_id}"  # 添加 local. 前缀，使其与上游源插件在 Sileo 中独立并存
+            orig_name = name_match.group(1).strip() if name_match else pkg_id
+            arch_str = arch_match.group(1).strip() if arch_match else "unknown"
+
+            safe_ver = re.sub(r"[^a-zA-Z0-9.+~-]", ".", pkg_ver).strip(".")
+            unique_local_id = f"local.{pkg_id}.{safe_ver}.{arch_str}".lower()
+            display_name = f"{orig_name} [v{pkg_ver}]"
+
             size, md5_val, sha1_val, sha256_val = get_hashes(full_path)
 
             cleaned_lines = [
                 line for line in control_text.splitlines()
-                if not line.startswith(("Package:", "Filename:", "Size:", "MD5sum:", "SHA1:", "SHA256:", "Section:"))
+                if not line.startswith(("Package:", "Name:", "Filename:", "Size:", "MD5sum:", "SHA1:", "SHA256:", "Section:"))
             ]
             cleaned_lines.extend([
-                f"Package: {local_pkg_id}",
+                f"Package: {unique_local_id}",
+                f"Name: {display_name}",
                 "Section: 自有归档",
                 f"Filename: {rel_path}",
                 f"Size: {size}",
@@ -140,13 +202,11 @@ def scan_local_debs(local_dir):
                 f"SHA256: {sha256_val}",
             ])
 
-            local_packages[(local_pkg_id, pkg_ver)] = "\n".join(cleaned_lines)
-            print(f"  [自有归档] 已收录: {local_pkg_id} ({pkg_ver}) -> {rel_path}")
-
+            local_packages[(unique_local_id, pkg_ver)] = "\n".join(cleaned_lines)
+            print(f"  [自有归档] {display_name} -> {rel_path}")
 
     return local_packages
-
-def fetch_upstream_packages(repo_url):
+def fetch_upstream_packages(repo_url, headers):
     if not repo_url.endswith("/"):
         repo_url += "/"
 
@@ -156,7 +216,7 @@ def fetch_upstream_packages(repo_url):
         "dists/stable/main/binary-iphoneos-arm64/Packages.bz2",
     ]
     try:
-        r_resp = requests.get(urljoin(repo_url, "Release"), headers=HEADERS, timeout=(8, 10))
+        r_resp = requests.get(urljoin(repo_url, "Release"), headers=headers, timeout=(8, 10))
         if r_resp.status_code == 200 and "Suite:" in r_resp.text:
             matches = re.findall(r'\s+([^\s]+Packages(?:\.bz2|\.gz)?)', r_resp.text)
             if matches:
@@ -167,7 +227,7 @@ def fetch_upstream_packages(repo_url):
     for path in candidates:
         url = urljoin(repo_url, path)
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=(8, 15))
+            resp = requests.get(url, headers=headers, timeout=(8, 15))
             if resp.status_code == 200 and not resp.content[:15].lower().startswith(b"<!doctype"):
                 if path.endswith(".bz2"):
                     return bz2.decompress(resp.content).decode("utf-8", errors="ignore")
@@ -178,17 +238,19 @@ def fetch_upstream_packages(repo_url):
             pass
     return None
 
-def download_worker(task):
+def download_worker(task, headers, timeout, max_size_mb, delay):
     pkg_id, pkg_ver, upstream_url, local_path, index_rel_path, new_block = task
     try:
-        resp = requests.get(upstream_url, headers=HEADERS, stream=True, timeout=(8, 15))
+        resp = requests.get(upstream_url, headers=headers, stream=True, timeout=timeout)
         if resp.status_code == 200:
             with open(local_path, "wb") as f:
                 for chunk in resp.iter_content(chunk_size=16384):
                     f.write(chunk)
-            if os.path.getsize(local_path) > MAX_FILE_SIZE_MB * 1024 * 1024:
+            if os.path.getsize(local_path) > max_size_mb * 1024 * 1024:
                 os.remove(local_path)
                 return False, task
+            if delay > 0:
+                time.sleep(delay)
             return True, task
     except Exception:
         if os.path.exists(local_path):
@@ -197,6 +259,7 @@ def download_worker(task):
             except Exception:
                 pass
     return False, task
+
 def sync_all_repos(repo_dict):
     os.makedirs(SYNC_DEBS_DIR, exist_ok=True)
     merged_packages = scan_local_debs(LOCAL_DEBS_DIR)
@@ -205,13 +268,24 @@ def sync_all_repos(repo_dict):
     valid_rel_paths = set()
     total_new = 0
 
-    for repo_name, repo_url in repo_dict.items():
+    for repo_name, cfg in repo_dict.items():
+        # 兼容字符串或字典两种写法，提取源专属配置
+        if isinstance(cfg, str):
+            cfg = {"url": cfg}
+        repo_url = cfg["url"]
         if not repo_url.endswith("/"):
             repo_url += "/"
 
+        headers = cfg.get("headers", DEFAULT_HEADERS)
+        workers = cfg.get("workers", DEFAULT_MAX_WORKERS)
+        timeout = cfg.get("timeout", (8, 15))
+        max_size_mb = cfg.get("max_size_mb", DEFAULT_MAX_FILE_SIZE_MB)
+        max_new = cfg.get("max_new", MAX_NEW_PER_REPO)
+        delay = cfg.get("delay", 0.0)
+
         print("\n==========================================")
-        print(f"正在同步 [{repo_name}]: {repo_url}")
-        index_text = fetch_upstream_packages(repo_url)
+        print(f"正在同步 [{repo_name}]: {repo_url} (线程:{workers}, 单次上限:{max_new})")
+        index_text = fetch_upstream_packages(repo_url, headers)
         if not index_text:
             print(f"  [失败] 无法获取 [{repo_name}] 的索引")
             continue
@@ -232,14 +306,13 @@ def sync_all_repos(repo_dict):
 
             if not (pkg_match and ver_match and filename_match):
                 continue
-            if size_match and int(size_match.group(1)) > MAX_FILE_SIZE_MB * 1024 * 1024:
+            if size_match and int(size_match.group(1)) > max_size_mb * 1024 * 1024:
                 continue
 
             pkg_id = pkg_match.group(1).strip()
             pkg_ver = ver_match.group(1).strip()
             unique_key = (pkg_id, pkg_ver)
 
-            # 仅当包名和版本号完全一致时跳过，不同版本允许共存
             if unique_key in merged_packages:
                 skipped_dup += 1
                 continue
@@ -251,6 +324,7 @@ def sync_all_repos(repo_dict):
 
             upstream_deb_url = urljoin(repo_url, rel_path)
             expected_sha256 = sha256_match.group(1).lower() if sha256_match else None
+
             new_block = re.sub(
                 r"^Filename:\s*.+$", f"Filename: {index_rel_path}", block, flags=re.M
             )
@@ -268,17 +342,22 @@ def sync_all_repos(repo_dict):
                     need_download = False
 
             if need_download:
-                download_tasks.append((pkg_id, pkg_ver, upstream_deb_url, local_deb_path, index_rel_path, new_block))
+                # 达到单次新增数量上限（如 500 个）时，剩余未下载的留待下次增量接力，且不写入本次索引防 404
+                if len(download_tasks) < max_new:
+                    download_tasks.append((pkg_id, pkg_ver, upstream_deb_url, local_deb_path, index_rel_path, new_block))
             else:
+                # 本地已存在的插件直接保留进索引并跳过下载
                 valid_rel_paths.add(index_rel_path)
                 merged_packages[unique_key] = new_block
 
-        # 8 线程并发下载当前源的新文件
         if download_tasks:
-            print(f"  [并发下载] 发现 {len(download_tasks)} 个新插件，启动 {MAX_WORKERS} 线程拉取...")
+            print(f"  [并发下载] 本次待拉取 {len(download_tasks)} 个新插件 (上限 {max_new})...")
             repo_downloaded = 0
-            with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-                futures = [executor.submit(download_worker, t) for t in download_tasks]
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                futures = [
+                    executor.submit(download_worker, t, headers, timeout, max_size_mb, delay)
+                    for t in download_tasks
+                ]
                 for future in as_completed(futures):
                     success, task = future.result()
                     if success:
@@ -289,12 +368,11 @@ def sync_all_repos(repo_dict):
                         total_new += 1
                         if repo_downloaded % 50 == 0:
                             print(f"    -> [{repo_name}] 已完成 {repo_downloaded}/{len(download_tasks)}")
-            print(f"  [完成] [{repo_name}] 成功下载 {repo_downloaded}/{len(download_tasks)} 个")
+            print(f"  [完成] [{repo_name}] 本次成功下载 {repo_downloaded}/{len(download_tasks)} 个")
 
         if skipped_dup > 0:
             print(f"  [去重] 已跳过 {skipped_dup} 个高优先级源中已存在的同版本插件")
 
-    # 递归清理 debs/ 所有子目录中已过期的旧 deb 文件
     for root, _, files in os.walk(SYNC_DEBS_DIR):
         for file in files:
             if file.endswith(".deb"):
@@ -304,7 +382,6 @@ def sync_all_repos(repo_dict):
                     os.remove(full_p)
                     print(f"  [清理过期] {rel_p}")
 
-    # 生成索引文件
     final_packages_text = "\n\n".join(merged_packages.values()) + "\n"
     raw_bytes = final_packages_text.encode("utf-8")
 

@@ -85,6 +85,7 @@ UPSTREAM_REPOS = {
             "X-Firmware": "16.5",
             "Referer": "https://iosios.net",
         },
+    },
 }
 
 def get_hashes(filepath):

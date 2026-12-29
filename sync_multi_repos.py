@@ -127,9 +127,10 @@ def scan_local_debs(local_dir):
 
             cleaned_lines = [
                 line for line in control_text.splitlines()
-                if not line.startswith(("Filename:", "Size:", "MD5sum:", "SHA1:", "SHA256:"))
+                if not line.startswith(("Filename:", "Size:", "MD5sum:", "SHA1:", "SHA256:", "Section:"))
             ]
             cleaned_lines.extend([
+                "Section: 自有归档",
                 f"Filename: {rel_path}",
                 f"Size: {size}",
                 f"MD5sum: {md5_val}",
@@ -250,6 +251,10 @@ def sync_all_repos(repo_dict):
             new_block = re.sub(
                 r"^Filename:\s*.+$", f"Filename: {index_rel_path}", block, flags=re.M
             )
+            if re.search(r"^Section:\s*.+$", new_block, re.M):
+                new_block = re.sub(r"^Section:\s*.+$", f"Section: {repo_name}", new_block, flags=re.M)
+            else:
+                new_block += f"\nSection: {repo_name}"
 
             need_download = True
             if os.path.exists(local_deb_path) and os.path.getsize(local_deb_path) > 0:

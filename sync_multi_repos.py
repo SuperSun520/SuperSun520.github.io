@@ -26,8 +26,8 @@ UPSTREAM_REPOS = {
     "赵楠源": "https://invalidunit.github.io/repo/",
     "刀刀源": "https://xiangfeidexiaohuo.github.io/",
     #"lenglengyu源": "https://lenglengyu.com/",
-    #"季伯之家源": "https://sini921.github.io", 
-    #"CyPwn源": "https://repo.cypwn.xyz/",
+    "季伯之家源": "https://sini921.github.io", 
+    "CyPwn源": "https://repo.cypwn.xyz/",
     #"搬运工源": "https://byg.iosios.net/",
 }
 

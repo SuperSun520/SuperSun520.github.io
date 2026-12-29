@@ -75,7 +75,7 @@ UPSTREAM_REPOS = {
         "max_new": 500,
     },
     "搬运工源": {
-        "url": "https://iosios.net",
+        "url": "https://byg.iosios.net/",
         "workers": 1,
         "delay": 0.5,
         "timeout": (10, 30),

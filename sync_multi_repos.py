@@ -7,19 +7,32 @@ import re
 import subprocess
 import tarfile
 import time
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 import requests
 
 # ==========================================
-# 1. 在这里填入你想克隆的所有上游越狱源地址
+# 1. 上游源列表（按优先级从高到低排列，越靠前优先级越高）
+# 格式为 "文件夹名称": "源地址"
 # ==========================================
-UPSTREAM_REPOS = [
-    "https://iosios.net",
-    # "https://其他源地址/",
-]
+UPSTREAM_REPOS = {
+    # --- 第一梯队：作者官方源 / 精品独立源（优先级最高） ---
+    "电话助手源": "https://apt.htv123.com/",
+    "老牌猫源": "https://apt.25mao.com/",
+    "px86源": "https://repo.px86.dev/",
+    "Hello真皮源": "https://rootless.002599.xyz/",
+    "iosdump源": "https://iosdumpzzz.github.io/iosdump.repo/",
+    "来了老弟源": "https://laileld.github.io/repo/",
+    "乌贼力量源": "https://lclrc.github.io/repo/",
+    "赵楠源": "https://invalidunit.github.io/repo/",
+    "刀刀源": "https://xiangfeidexiaohuo.github.io/",
+    "lenglengyu源": "https://lenglengyu.com/",
+    "季伯之家源": "https://sini921.github.io", 
+    "CyPwn源": "https://repo.cypwn.xyz/",
+    "搬运工源": "https://byg.iosios.net/",
+}
 
 # ==========================================
-# 2. 双目录隔离配置
+# 2. 目录与安全限制配置
 # ==========================================
 MIRROR_DIR = "."
 SYNC_DEBS_DIR = os.path.join(MIRROR_DIR, "debs")
@@ -33,7 +46,6 @@ HEADERS = {
     "X-Firmware": "16.5",
 }
 
-
 def get_hashes(filepath):
     md5 = hashlib.md5()
     sha1 = hashlib.sha1()
@@ -46,7 +58,6 @@ def get_hashes(filepath):
             sha1.update(chunk)
             sha256.update(chunk)
     return size, md5.hexdigest(), sha1.hexdigest(), sha256.hexdigest()
-
 
 def extract_deb_control(deb_path):
     try:
@@ -85,11 +96,10 @@ def extract_deb_control(deb_path):
         print(f"  [警告] 解析本地 DEB 失败 ({deb_path}): {e}")
     return None
 
-
 def scan_local_debs(local_dir):
     os.makedirs(local_dir, exist_ok=True)
     local_packages = {}
-    print(f"\n==========================================")
+    print("\n==========================================")
     print(f"正在扫描自有归档目录: {local_dir} ...")
 
     for root, _, files in os.walk(local_dir):
@@ -101,7 +111,6 @@ def scan_local_debs(local_dir):
 
             control_text = extract_deb_control(full_path)
             if not control_text:
-                print(f"  [跳过] 无法读取 control 信息: {rel_path}")
                 continue
 
             pkg_match = re.search(r"^Package:\s*(.+)$", control_text, re.M)
@@ -126,17 +135,15 @@ def scan_local_debs(local_dir):
             ])
 
             local_packages[(pkg_id, pkg_ver)] = "\n".join(cleaned_lines)
-            print(f"  [自有归档] 已收录: {pkg_id} ({pkg_ver}) -> {rel_path}")
+            print(f"  [自有归档] {pkg_id} ({pkg_ver}) -> {rel_path}")
 
     return local_packages
 
-
-def get_repo_tag(repo_url):
-    netloc = urlparse(repo_url).netloc
-    return re.sub(r"[^a-zA-Z0-9]", "_", netloc)
-
-
 def fetch_upstream_packages(repo_url):
+    # 确保源地址以 / 结尾，避免 urljoin 路径拼接错误
+    if not repo_url.endswith("/"):
+        repo_url += "/"
+
     candidates = [
         "Packages.bz2", "Packages.gz", "Packages",
         "dists/stable/main/binary-iphoneos-arm/Packages.bz2",
@@ -165,25 +172,32 @@ def fetch_upstream_packages(repo_url):
             pass
     return None
 
-
-def sync_all_repos(repo_list):
+def sync_all_repos(repo_dict):
     os.makedirs(SYNC_DEBS_DIR, exist_ok=True)
     merged_packages = scan_local_debs(LOCAL_DEBS_DIR)
     local_count = len(merged_packages)
 
-    valid_synced_files = set()
+    # 记录所有合法的相对路径（如 "debs/搬运工源/xxx.deb"）用于后续清理
+    valid_rel_paths = set()
     total_new = 0
 
-    for repo_url in repo_list:
-        print(f"\n==========================================")
-        print(f"正在同步上游源: {repo_url}")
+    for repo_name, repo_url in repo_dict.items():
+        if not repo_url.endswith("/"):
+            repo_url += "/"
+
+        print("\n==========================================")
+        print(f"正在同步 [{repo_name}]: {repo_url}")
         index_text = fetch_upstream_packages(repo_url)
         if not index_text:
-            print(f"  [失败] 无法获取索引")
+            print(f"  [失败] 无法获取 [{repo_name}] 的索引")
             continue
 
-        repo_tag = get_repo_tag(repo_url)
+        # 为当前源建立专属子文件夹
+        repo_sub_dir = os.path.join(SYNC_DEBS_DIR, repo_name)
+        os.makedirs(repo_sub_dir, exist_ok=True)
+
         blocks = index_text.strip().split("\n\n")
+        skipped_dup = 0
 
         for block in blocks:
             pkg_match = re.search(r"^Package:\s*(.+)$", block, re.M)
@@ -201,13 +215,15 @@ def sync_all_repos(repo_list):
             pkg_ver = ver_match.group(1).strip()
             unique_key = (pkg_id, pkg_ver)
 
+            # 优先级核心判断：若高优先级源（或本地归档）已收录同版本插件，直接跳过
             if unique_key in merged_packages:
+                skipped_dup += 1
                 continue
 
             rel_path = filename_match.group(1).strip().lstrip("./")
             orig_deb_name = os.path.basename(rel_path)
-            local_deb_name = f"{repo_tag}__{orig_deb_name}"
-            local_deb_path = os.path.join(SYNC_DEBS_DIR, local_deb_name)
+            local_deb_path = os.path.join(repo_sub_dir, orig_deb_name)
+            index_rel_path = f"debs/{repo_name}/{orig_deb_name}"
 
             upstream_deb_url = urljoin(repo_url, rel_path)
             expected_sha256 = sha256_match.group(1).lower() if sha256_match else None
@@ -221,7 +237,7 @@ def sync_all_repos(repo_list):
                     need_download = False
 
             if need_download:
-                print(f"  [下载更新] {pkg_id} ({pkg_ver})")
+                print(f"  [下载] {pkg_id} ({pkg_ver}) -> {repo_name}/")
                 try:
                     resp = requests.get(upstream_deb_url, headers=HEADERS, stream=True, timeout=30)
                     if resp.status_code == 200:
@@ -238,17 +254,25 @@ def sync_all_repos(repo_list):
                 except Exception:
                     continue
 
-            valid_synced_files.add(local_deb_name)
+            valid_rel_paths.add(index_rel_path)
             new_block = re.sub(
-                r"^Filename:\s*.+$", f"Filename: debs/{local_deb_name}", block, flags=re.M
+                r"^Filename:\s*.+$", f"Filename: {index_rel_path}", block, flags=re.M
             )
             merged_packages[unique_key] = new_block
 
-    for existing_file in os.listdir(SYNC_DEBS_DIR):
-        if existing_file.endswith(".deb") and existing_file not in valid_synced_files:
-            os.remove(os.path.join(SYNC_DEBS_DIR, existing_file))
-            print(f"  [清理上游过期] {existing_file}")
+        if skipped_dup > 0:
+            print(f"  [去重] 已跳过 {skipped_dup} 个高优先级源中已存在的重复插件")
+    # 递归清理 debs/ 所有子目录中已过期或被高优先级源替代的旧 deb 文件
+    for root, _, files in os.walk(SYNC_DEBS_DIR):
+        for file in files:
+            if file.endswith(".deb"):
+                full_p = os.path.join(root, file)
+                rel_p = os.path.relpath(full_p, MIRROR_DIR).replace("\\", "/")
+                if rel_p not in valid_rel_paths:
+                    os.remove(full_p)
+                    print(f"  [清理过期] {rel_p}")
 
+    # 生成索引文件
     final_packages_text = "\n\n".join(merged_packages.values()) + "\n"
     raw_bytes = final_packages_text.encode("utf-8")
 
@@ -276,7 +300,6 @@ def sync_all_repos(repo_list):
 
     print("\n==========================================")
     print(f"全部完成！自有归档: {local_count} 个 | 上游新增: {total_new} 个 | 源内总计: {len(merged_packages)} 个插件。")
-
 
 if __name__ == "__main__":
     sync_all_repos(UPSTREAM_REPOS)

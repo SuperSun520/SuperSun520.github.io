@@ -62,10 +62,15 @@ UPSTREAM_REPOS = {
     },
     "lenglengyu源": {
         "url": "https://lenglengyu.com/",
-        "workers": 2,
-        "timeout": (5, 8),
-        "max_size_mb": 15,
-        "max_new": 200,
+        "workers": 1,
+        "delay": 0.5,
+        "timeout": (10, 30),
+        "max_new": 30,
+        "headers": {
+            "User-Agent": "Sileo/2.5 CoreFoundation/1946.102 Darwin/22.6.0",
+            "X-Machine": "iPhone14,2",
+            "X-Unique-ID": "0000000000000000000000000000000000000000",
+            "X-Firmware": "16.5",
     },
     "季伯之家源": {
         "url": "https://sini921.github.io",

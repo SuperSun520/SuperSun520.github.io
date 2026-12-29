@@ -37,18 +37,23 @@ jobs:
           git config --local http.postBuffer 524288000
           git config --local core.compression 0
 
-          # 1. 分批推送现有子目录（加上 -A 以同步新增、修改和删除）
+          # 1. 分批推送现有子目录（仅当暂存区确有改动时才执行 commit）
           if [ -d "debs" ]; then
             for dir in debs/*/; do
               if [ -d "$dir" ]; then
-                echo "正在分批推送目录: $dir"
+                echo "正在检查并推送目录: $dir"
                 git add -A "$dir" || true
-                git diff --quiet && git diff --staged --quiet || (git commit -m "chore: sync $dir" && git push)
+                if ! git diff --cached --quiet; then
+                  git commit -m "chore: sync $dir"
+                  git push
+                fi
               fi
             done
           fi
 
           # 2. 统一提交并推送已删除的旧目录、local_debs 以及生成的索引文件
           git add -A
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update packages index" && git push)
-
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update packages index"
+            git push
+          fi

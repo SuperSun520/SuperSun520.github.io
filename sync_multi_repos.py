@@ -58,7 +58,7 @@ UPSTREAM_REPOS = {
         "url": "https://invalidunit.github.io/repo/",
     },
     "刀刀源": {
-        "url": "ttps://xiangfeidexiaohuo.github.io/",
+        "url": "https://xiangfeidexiaohuo.github.io/",
     },
     "lenglengyu源": {
         "url": "https://lenglengyu.com/",

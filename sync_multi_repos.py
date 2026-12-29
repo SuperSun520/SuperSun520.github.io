@@ -75,15 +75,16 @@ UPSTREAM_REPOS = {
         "max_new": 500,
     },
     "搬运工源": {
-        "url": "https://byg.iosios.net/",
-        "workers": 2,
-        "delay": 0.4,
+        "url": "https://iosios.net",
+        "workers": 1,
+        "delay": 0.5,
+        "timeout": (10, 30),
+        "max_new": 500,
         "headers": {
-            "User-Agent": "Cydia/1.1.36 CFNetwork/1404.0.5 Darwin/22.3.0",
+            "User-Agent": "Sileo/2.5 CoreFoundation/1946.102 Darwin/22.6.0",
             "X-Machine": "iPhone14,2",
-            "X-Unique-ID": "8843d7f92416211de9ebb963ff4ce28125932878",
+            "X-Unique-ID": "0000000000000000000000000000000000000000",
             "X-Firmware": "16.5",
-            "Referer": "https://iosios.net",
         },
     },
 }

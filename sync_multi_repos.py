@@ -239,7 +239,7 @@ def sync_all_repos(repo_dict):
             if need_download:
                 print(f"  [下载] {pkg_id} ({pkg_ver}) -> {repo_name}/")
                 try:
-                    resp = requests.get(upstream_deb_url, headers=HEADERS, stream=True, timeout=30)
+                    resp = requests.get(upstream_deb_url, headers=HEADERS, stream=True, timeout=(10, 15))
                     if resp.status_code == 200:
                         with open(local_deb_path, "wb") as f:
                             for chunk in resp.iter_content(chunk_size=8192):

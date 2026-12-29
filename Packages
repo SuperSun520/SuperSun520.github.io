@@ -1,4 +1,3 @@
-Package: cn.octoforce.squidextender
 Name: SquidExtender(激活码版)
 Description: 激活码用户或需要激活码的用户安装这个，非激活码用户不要安装！！Do not install if you do not have an activation code!!! Extend your keyboard to be more POWERFULL!
 Maintainer: SquidForce, Backup
@@ -9,6 +8,7 @@ SileoDepiction: https://lclrc.github.io/repo/depictions/native/cn.octoforce.squi
 Architecture: iphoneos-arm
 Version: 3.7.4
 Installed-Size: 10040
+Package: local.cn.octoforce.squidextender
 Section: 自有归档
 Filename: local_debs/cn.octoforce.squidextender_3.7.4_iphoneos-arm.deb
 Size: 2291536
@@ -16,7 +16,6 @@ MD5sum: f2510b19df1066e9f51ed03b650eb012
 SHA1: a75db5f54428d3383dd2bfe118b2e09fceab203a
 SHA256: 97749f2700e169ff6d009727bc22731a4d041b3dfc839d72d9b041db3dd943ae
 
-Package: cn.octoforce.copyvault
 Name: CopyVault(激活码版)
 Description: 激活码用户或需要激活码的用户安装这个，非激活码用户不要安装！！Do not install if you do not have an activation code!!! Your Copy Vault, Your Pasteboard
 Maintainer: SquidForce, Backup
@@ -27,6 +26,7 @@ SileoDepiction: https://lclrc.github.io/repo/depictions/native/cn.octoforce.copy
 Architecture: iphoneos-arm
 Version: 1.9.0
 Installed-Size: 6236
+Package: local.cn.octoforce.copyvault
 Section: 自有归档
 Filename: local_debs/cn.octoforce.copyvault_1.9.0_iphoneos-arm.deb
 Size: 1683764
@@ -34,7 +34,6 @@ MD5sum: d50889cda2b0e6cc543f41a2852e4a59
 SHA1: 8a3e02a1400d683dcaf765294eb68c4b573cc94d
 SHA256: 72705dd9c8f256c890cdee0256530e37c6e27753597774235c9d3baaaf180f4e
 
-Package: cn.zqbb.hello.keyboard.ai
 Name: Hello 键盘侠 (roothide)
 Description: Quickly activate AI mode.
 Maintainer: zqbb
@@ -46,6 +45,7 @@ Conflicts: com.zqbb.hello.keyboard.ai
 Architecture: iphoneos-arm64e
 Version: 6.6.6-3
 Installed-Size: 11100
+Package: local.cn.zqbb.hello.keyboard.ai
 Section: 自有归档
 Filename: local_debs/cn.zqbb.hello.keyboard.ai_6.6.6-3_iphoneos-arm64e.deb
 Size: 2812232
@@ -53,7 +53,6 @@ MD5sum: 949aa879a73c73d59175bc7fcd3dc555
 SHA1: 14d6b8cf7c7f290d3127d618b89e24be3c43e1df
 SHA256: 06a44b75ea58ecfe9880f4f6c7d5bd172fb747e1c71fc1adb682d6abc44f26a1
 
-Package: byg.iosios.net.monitor
 Version: 1.6.2-105
 Maintainer: 搬运工
 Depends: mobilesubstrate, preferenceloader
@@ -65,6 +64,7 @@ Author: Huayuarc
 Sponsor: 搬运工
 Icon: https://chinesebuilding.club/pic/cydia.png
 Description: 温控插件 — 注入 thermalmonitord 阻止高温降频/降亮度。双防护层：IOKit 层拦截传感器读写 + Darwin 通知广播；ObjC 层钩住 ThermalManager/ThermalControl 决策树、控制力度计算、热压力升级。所有钩子有独立开关，75°C 安全阀自动放行紧急保护。支持软化模式（减半不归零）和热配置表修改（+5°C 阈值）。
+Package: local.byg.iosios.net.monitor
 Section: 自有归档
 Filename: local_debs/byg.iosios.net.monitor_1.6.2-105_iphoneos-arm64.deb
 Size: 138560
@@ -72,7 +72,6 @@ MD5sum: dc6997b0251962b3975a3f2c91f4a3c3
 SHA1: 6c121bf183840f3c130a92812db9ebe8505be3d7
 SHA256: 2c6bc4dd8959b06226923ef074e4428a7dd642910a24242c84c526148e616bd3
 
-Package: com.Axs.squidforce
 Name: SquidForce VIP
 Description: 乌贼三件套(squidextender，squidgesturepro，copyvault）通杀插件，安装即可生效。
 Maintainer: BVN
@@ -83,6 +82,7 @@ Version: 1.0.1-1
 Installed-Size: 328
 Icon: https://axs66.github.io/pro/icon/squidforce.png
 Sileodepiction: https://axs66.github.io/pro/sileodepiction/squidforce/js.json
+Package: local.com.Axs.squidforce
 Section: 自有归档
 Filename: local_debs/com.Axs.squidforce_1.0.1-1_iphoneos-arm64.deb
 Size: 38112
@@ -90,7 +90,6 @@ MD5sum: fd544a2c9bce97285aad6905b437bbe1
 SHA1: b289df84a67ff6dc3e69eb3a91736d9eb8315c7b
 SHA256: 7b9a1960c90e03b9f6377af0d97bc0cb985e36231f4dc088fa62a8c797b82a61
 
-Package: com.xybp888.noapplemobilerepair
 Version: 0.0.1-91
 Maintainer: xybp888
 Description: No Apple MobileRepair
@@ -106,6 +105,7 @@ Architecture: iphoneos-arm
 Installed-Size: 152
 Name: No Apple MobileRepair
 Author: xybp888
+Package: local.com.xybp888.noapplemobilerepair
 Section: 自有归档
 Filename: local_debs/com.xybp888.noapplemobilerepair_0.0.1-91_iphoneos-arm.deb
 Size: 11016
@@ -113,7 +113,6 @@ MD5sum: 77c7f0aaf35405495e93f41b69358954
 SHA1: e8948a969699eff38e54c11bf13a48fc4f4392ec
 SHA256: 27d74e129ba5110e0b68e7b243f82419d44847a2c5e1e5400b7d359b2561b068
 
-Package: cn.zqbb.hello.bundleid
 Name: HelloBundleID
 Description: 伪装越狱和巨魔应用，让商店应用更难检测越狱!
 Maintainer: zqbb
@@ -123,6 +122,7 @@ SileoDepiction: https://rootless.002599.xyz/web/cn.zqbb.hello.bundleid
 Architecture: iphoneos-arm64e
 Version: 1.6.1-5
 Installed-Size: 10780
+Package: local.cn.zqbb.hello.bundleid
 Section: 自有归档
 Filename: local_debs/cn.zqbb.hello.bundleid_1.6.1-5_iphoneos-arm64e.deb
 Size: 2963580
@@ -130,7 +130,6 @@ MD5sum: 431f61bddff2b1cd5c21809c43ae1049
 SHA1: b9a5f91381ce0beee4e3559455d82d3af66be4a0
 SHA256: 415ff25a4215435c290a0f90288bbdff183c9ba569ee09c461e43909f181dc36
 
-Package: cn.zqbb.hello.qactions
 Name: Hello QActions
 Description: 通过锁屏界面的手电筒和相机快速调用指定APP快捷操作，体验一键直达。
 Maintainer: zqbb
@@ -141,6 +140,7 @@ SileoDepiction: https://rootless.002599.xyz/web/cn.zqbb.hello.qactions
 Architecture: iphoneos-arm64e
 Version: 1.3.0-1
 Installed-Size: 2480
+Package: local.cn.zqbb.hello.qactions
 Section: 自有归档
 Filename: local_debs/cn.zqbb.hello.qactions_1.3.0-1_iphoneos-arm64e.deb
 Size: 668000
@@ -148,7 +148,6 @@ MD5sum: 2ccffa66bb7a9f54e20cef415c8fb7a5
 SHA1: ae02e60ed71296654430f4468869b842d2629582
 SHA256: d0986ba06cfea0e54d6f8cec9c3c945758989563b74904a944743f11974f9289
 
-Package: com.Axs.dynamic120hz
 Name: Dynamic120hz
 Description: Unlock dynamic refresh rate from 80hz to 120hz
 Maintainer: zqbb
@@ -158,6 +157,7 @@ Depends: mobilesubstrate (>= 0.9.5000) , firmware (>= 15.0), preferenceloader, c
 Architecture: iphoneos-arm64
 Version: 3.3.3-3
 Installed-Size: 1180
+Package: local.com.Axs.dynamic120hz
 Section: 自有归档
 Filename: local_debs/com.Axs.dynamic120hz_3.3.3-3_iphoneos-arm64.deb
 Size: 399156
@@ -165,7 +165,6 @@ MD5sum: 2756618e728d9c8b83f3d474dd020202
 SHA1: 0a6be6cb25ad387a78a2061ed3672cc29aeadc00
 SHA256: 86ae7a699769eb725b59e208e8a0fde2d2c264b9b244b8cb08a99fd07943d161
 
-Package: byg.iosios.net.monitor
 Name: CPU去温控 RootHide
 Description: 温控插件 — 注入 thermalmonitord 阻止高温降频/降亮度。双防护层：IOKit 层拦截传感器读写 + Darwin 通知广播；ObjC 层钩住 ThermalManager/ThermalControl 决策树、控制力度计算、热压力升级。所有钩子有独立开关，75°C 安全阀自动放行紧急保护。支持软化模式（减半不归零）和热配置表修改（+5°C 阈值）。
 Maintainer: 搬运工
@@ -177,6 +176,7 @@ Icon: https://chinesebuilding.club/pic/cydia.png
 Architecture: iphoneos-arm64e
 Version: 1.6.3-108
 Installed-Size: 1896
+Package: local.byg.iosios.net.monitor
 Section: 自有归档
 Filename: local_debs/byg.iosios.net.monitor_1.6.3-108_iphoneos-arm64e（CPU温控DIY作者）.deb
 Size: 137756
@@ -184,7 +184,6 @@ MD5sum: 1f16db6d740b1c3551760ef791ccea93
 SHA1: 40acee39a5dd50a1514d2db052aa22d7cc22bbfd
 SHA256: 12882c738736e97daf2285134d8feac2e6dcbd3dfc39d765612301c972c3b3e2
 
-Package: byg.iosios.net.monitor
 Name: CPU去温控 RootHide
 Description: 温控插件 — 注入 thermalmonitord 阻止高温降频/降亮度。双防护层：IOKit 层拦截传感器读写 + Darwin 通知广播；ObjC 层钩住 ThermalManager/ThermalControl 决策树、控制力度计算、热压力升级。所有钩子有独立开关，75°C 安全阀自动放行紧急保护。支持软化模式（减半不归零）和热配置表修改（+5°C 阈值）。
 Maintainer: 搬运工
@@ -196,6 +195,7 @@ Icon: https://chinesebuilding.club/pic/cydia.png
 Architecture: iphoneos-arm64e
 Version: 1.6.3-107
 Installed-Size: 1896
+Package: local.byg.iosios.net.monitor
 Section: 自有归档
 Filename: local_debs/byg.iosios.net.monitor_1.6.3-107_iphoneos-arm64e.deb
 Size: 137680
@@ -203,7 +203,6 @@ MD5sum: d1a40c85001d53256a263b6bbb8628d0
 SHA1: 3fdc2e36ecc06b2ee4060a29f187bfd1d0f7c068
 SHA256: 494e4c9b36f6eaed2be876c95ea2a962b0e3ba1ac80655ba737559a94e97d45d
 
-Package: com.huayuarc.cputhermal
 Name: CPU 去温控
 Author: Huayuarc
 Description: 注入 thermalmonitord 的 iOS 温控管理插件。性能优先版默认防温控，尽量保持 CPU/GPU 满性能和高帧率；支持设置页与控制中心模块切换低功耗/防温控模式，低功耗模式限制 CPU 最高 2016MHz，并保留 CPU 性能保护、屏幕亮度保护、高温通知、禁用口袋高温和锁定阳光暴晒开关。
@@ -214,6 +213,7 @@ Sileodepiction: https://huayuarc.github.io/sileodepiction/CPUthermal/js.json
 Architecture: iphoneos-arm64
 Version: 1.2.7
 Installed-Size: 1064
+Package: local.com.huayuarc.cputhermal
 Section: 自有归档
 Filename: local_debs/CPU 去温控-1.2.7（免费，新版收费）.deb
 Size: 92716
@@ -221,7 +221,6 @@ MD5sum: 0d4ee2f845212fabcc6142d49dee0c97
 SHA1: 1c4f44e2adb104a4f2be75df2a15b9b11077f304
 SHA256: 2e20e195d3d04b4d55f7ad3ff117bedb5eb52cb786be67b9ae1fa4d83251c937
 
-Package: cn.zqbb.hello.memorystatus
 Description: Set memorystatus to avoid being killed by the system
 Maintainer: zqbb
 Author: zqbb
@@ -232,6 +231,7 @@ SileoDepiction: https://rootless.002599.xyz/web/cn.zqbb.hello.memorystatus
 Architecture: iphoneos-arm64e
 Version: 3.9.0-6
 Installed-Size: 11476
+Package: local.cn.zqbb.hello.memorystatus
 Section: 自有归档
 Filename: local_debs/cn.zqbb.hello.memorystatus_3.9.0-6_iphoneos-arm64e.deb
 Size: 3066724
@@ -239,7 +239,6 @@ MD5sum: d416b360d843c2c7201bab3ae267ce97
 SHA1: adb3b17a8ccafa81e757840a305f641040e7c674
 SHA256: 665e4ff12633b6012874212c65c333d546c1980f6c9a22b5ae47d75d46484fbe
 
-Package: cn.zqbb.hello.quick.panel
 Name: Hello QuickPanel
 Description: 快捷面板~
 Maintainer: zqbb
@@ -250,6 +249,7 @@ SileoDepiction: https://rootless.002599.xyz/web/cn.zqbb.hello.quick.panel
 Architecture: iphoneos-arm64e
 Version: 1.0.0-5
 Installed-Size: 5488
+Package: local.cn.zqbb.hello.quick.panel
 Section: 自有归档
 Filename: local_debs/cn.zqbb.hello.quick.panel_1.0.0-5_iphoneos-arm64e.deb
 Size: 1499392
@@ -257,7 +257,6 @@ MD5sum: 4816f05e38169915d32d57b53c0153fd
 SHA1: ab75246634ddcfa530ab08ef96039213238e811c
 SHA256: f8dd1b40a437162390fa3214535bfab2a41c7ac6b58355325ce5722f1943cd73
 
-Package: cn.zqbb.fix120hz
 Name: Hello 120Hz
 Description:
  - Unlock dynamic refresh rate from 80hz to 120hz
@@ -272,6 +271,7 @@ SileoDepiction: https://rootless.002599.xyz/web/cn.zqbb.fix120hz
 Architecture: iphoneos-arm64e
 Version: 3.3.3-3
 Installed-Size: 1216
+Package: local.cn.zqbb.fix120hz
 Section: 自有归档
 Filename: local_debs/cn.zqbb.fix120hz_3.3.3-3_iphoneos-arm64e.deb
 Size: 413568
@@ -279,7 +279,6 @@ MD5sum: b893c909ca72a0d91ec8eb9a7ca295b6
 SHA1: 84e8de44d1a0162999d161057c46c5c175df8407
 SHA256: 6f80a931d8cc52bdab5f8332d8307924ba93b713f962b11aef514d5370981761
 
-Package: cn.octoforce.squidgesturepro
 Name: SquidGesturePro(激活码)
 Depends: mobilesubstrate, preferenceloader, firmware (>= 14.0)
 Conflicts: com.lclrc.squidgesture, com.lclrc.squidgesturepro
@@ -290,6 +289,7 @@ SileoDepiction: https://lclrc.github.io/repo/depictions/native/cn.octoforce.squi
 Architecture: iphoneos-arm
 Version: 2.7.6-1
 Installed-Size: 6620
+Package: local.cn.octoforce.squidgesturepro
 Section: 自有归档
 Filename: local_debs/cn.octoforce.squidgesturepro_2.7.6-1_iphoneos-arm.deb
 Size: 1766020
@@ -409,6 +409,33 @@ MD5sum: 94c6736590427bde1bf00aff5f539976
 SHA1: 86a7dd214cf74cbf84bb9b53f3ef19a6392eca39
 SHA256: a54c29e553edfb289cd470578a2c280ea9abd6420aa06ce56d006b37a3b66a15
 SHA512: bb1bccc7bf3c0a12f758c5e36014920852761d8eb2c3c53c8c239c5e91cb02e19ffea607b0cc1d5d984a9e8c8461fa24b0d090f68844be6f08257b44a8f4117b
+
+Package: com.xybp888.noapplemobilerepair
+Version: 0.0.1-91
+Section: 电话助手源
+Maintainer: xybp888
+Description: No Apple MobileRepair
+ (禁止在设置页面显示维修记录,例如更换电池的提醒,屏幕等)
+ 本插件免费使用,安装即可生效,无设置!
+ 本插件在 16.5 多巴胺越狱环境下测试通过,其他系统自行测试
+ 1.更换第三方电池后，开启显示正常电池健康值。
+ 2.屏蔽关于本机显示未知部件记录。
+ 3.屏蔽设置显示红1以及电池更新提醒信息。
+ 4.屏蔽设置系统OTA升级显示红1提醒信息。
+Depends: mobilesubstrate (>= 0.9.5000)
+Architecture: iphoneos-arm
+Installed-Size: 152
+Name: No Apple MobileRepair
+Author: xybp888
+Homepage: https://apt.htv123.com/
+Depiction: https://apt.htv123.com/depictions/9b90950b384ef5327524d49fbc1783b42a7c75bd9e4a24a3878623a6539e99ba.html
+SileoDepiction: https://apt.htv123.com/sileo/9b90950b384ef5327524d49fbc1783b42a7c75bd9e4a24a3878623a6539e99ba
+Filename: debs/电话助手源/04678ba8f67fd20fabde79566b901949e27099509a7d5b19ac8b284eb0476d9d.deb
+Size: 11344
+MD5sum: 44a9f7969e3530bf6895549724d6dfb1
+SHA1: 13c668cb54160cb024113ac7e02959f219f24e28
+SHA256: 04678ba8f67fd20fabde79566b901949e27099509a7d5b19ac8b284eb0476d9d
+SHA512: c3de6ed25eb822876b59a8a0fe99a8fc87ff9ef961dc14e449c9634d08e78a8371005ffe7abc7161fd596fce4b78bd7c8088056b2b5008008c206d81895ecd99
 
 Package: com.25mao.authorty
 Version: 0.1-2
@@ -2700,6 +2727,22 @@ Section: Hello真皮源
 Description: load preferences in style
 Author: Dhinak G <dhinak@dhinak.net>
 Name: PreferenceLoader (Top)
+
+Package: cn.zqbb.hello.qactions
+Version: 1.3.0-1
+Architecture: iphoneos-arm64
+Maintainer: zqbb
+Installed-Size: 2640
+Depends: mobilesubstrate (>= 0.9.5000) , firmware (>= 15.0), preferenceloader, com.opa334.altlist
+Filename: debs/Hello真皮源/cn.zqbb.hello.qactions_1.3.0-1_iphoneos-arm64.deb
+Size: 696684
+SHA256: 735775af9697ecfc086d4fc8b7425cb7538187bb76301ff37045ed4666bc6a48
+Section: Hello真皮源
+Description: 通过锁屏界面的手电筒和相机快速调用指定APP快捷操作，体验一键直达。
+Author: zqbb
+Icon: https://rootless.002599.xyz/web/icon/cn.zqbb.hello.qactions
+Name: Hello QActions
+Sileodepiction: https://rootless.002599.xyz/web/cn.zqbb.hello.qactions
 
 Package: ai.akemi.appsyncunified
 Version: 116.0
@@ -9603,6 +9646,63 @@ Description: An awesome library of some sort!!
 Tag: role::developer
 Name: libcolorpicker
 Author: Bailey Seymour
+
+Package: cn.octoforce.copyvault
+Architecture: iphoneos-arm
+Version: 1.9.0
+Section: 乌贼力量源
+Maintainer: SquidForce, Backup
+Installed-Size: 6236
+Depends: mobilesubstrate, preferenceloader, com.opa334.altlist
+Conflicts: com.squidforce.copyvault
+Filename: debs/乌贼力量源/cn.octoforce.copyvault_1.9.0_iphoneos-arm.deb
+Size: 1683254
+MD5sum: c369178f844cae33ccc9e14cad5dfdcd
+SHA1: 731fa6e8b1d9b59a7e550440abc0142eb9ef21b6
+SHA256: 82b877c324d96c7b684fa926705933ceac45bbc79a58ab6cc19aaaa48b8ccf85
+SHA512: 3e58349463567fab327c9951966574f826669138a804510545bcd0688d9573f3fbc28e53f0367e9679019afe2919892dffb19af34a91b6c89d73a237e9b4d8af
+Description: 激活码用户或需要激活码的用户安装这个，非激活码用户不要安装！！Do not install if you do not have an activation code!!! Your Copy Vault, Your Pasteboard
+Name: CopyVault(激活码版)
+Author: SquidForce, Backup
+SileoDepiction: https://lclrc.github.io/repo/depictions/native/cn.octoforce.copyvault/depiction.json
+
+Package: cn.octoforce.squidextender
+Architecture: iphoneos-arm
+Version: 3.7.4
+Section: 乌贼力量源
+Maintainer: SquidForce, Backup
+Installed-Size: 10040
+Depends: mobilesubstrate, preferenceloader, com.opa334.libsandy
+Conflicts: com.squidforce.squidextender
+Filename: debs/乌贼力量源/cn.octoforce.squidextender_3.7.4_iphoneos-arm.deb
+Size: 2291410
+MD5sum: 8c96a69a27555e69e2df385176ebd9e9
+SHA1: 4e09ccf5b7bf60ac59af7dd13708e53a92f28b34
+SHA256: d7cea9495dcffd23ba7d24fc3cef8797bdf9650107b5c435dddae9ed3300cd1a
+SHA512: 986f75c36004b847f44e044c3e6fc3fe64c44952d8978e939a55565debc0fec95e65d65df64c3f685f9d535ef9cfea1c337ccd9c6654954de647f7bcd94c3e4c
+Description: 激活码用户或需要激活码的用户安装这个，非激活码用户不要安装！！Do not install if you do not have an activation code!!! Extend your keyboard to be more POWERFULL!
+Name: SquidExtender(激活码版)
+Author: SquidForce, Backup
+SileoDepiction: https://lclrc.github.io/repo/depictions/native/cn.octoforce.squidextender/depiction.json
+
+Package: cn.octoforce.squidgesturepro
+Architecture: iphoneos-arm
+Version: 2.7.6-1
+Section: 乌贼力量源
+Maintainer: SquidForce, Backup
+Installed-Size: 6620
+Depends: mobilesubstrate, preferenceloader, firmware (>= 14.0)
+Conflicts: com.lclrc.squidgesture, com.lclrc.squidgesturepro
+Filename: debs/乌贼力量源/cn.octoforce.squidgesturepro_2.7.6-1_iphoneos-arm.deb
+Size: 1765586
+MD5sum: e974e4bcde1bed9651452fc215df8c7b
+SHA1: 4fc375e4b4cd1e80a920f19779e19a33fb5f3c7d
+SHA256: 0a61563dddd9e99c69f8879ca8cf956c33553c21c33e2c9ee5d75f3f80d5b7e1
+SHA512: 21ba838043dc01fc910bb8bbea8a77bf23dd2443e23e3e6824ea9503de0c75fab6e49cdf0d3cffe41a35caa501f9e8a8aaeb9f8052dca6e3ae4141b01e3d4086
+Description: Gestures，激活码用户或需要激活码的用户安装此包，非激活码用户不要装!
+Name: SquidGesturePro(激活码)
+Author: SquidForce, Backup
+SileoDepiction: https://lclrc.github.io/repo/depictions/native/cn.octoforce.squidgesturepro/depiction.json
 
 Package: com.nan.16player.zh-hans
 Architecture: iphoneos-arm

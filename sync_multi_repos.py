@@ -191,7 +191,7 @@ def download_worker(task):
             except Exception:
                 pass
     return False, task
-    def sync_all_repos(repo_dict):
+def sync_all_repos(repo_dict):
     os.makedirs(SYNC_DEBS_DIR, exist_ok=True)
     merged_packages = scan_local_debs(LOCAL_DEBS_DIR)
     local_count = len(merged_packages)

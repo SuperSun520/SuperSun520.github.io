@@ -32,22 +32,23 @@ jobs:
 
       - name: Configure Git and Push in Batches
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "41898282+github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
           git config --local http.postBuffer 524288000
           git config --local core.compression 0
 
-          # 1. 先按每个源的子目录分批提交并推送，彻底避免单次推送体积过大触发 HTTP 500
+          # 1. 分批推送现有子目录（加上 -A 以同步新增、修改和删除）
           if [ -d "debs" ]; then
             for dir in debs/*/; do
               if [ -d "$dir" ]; then
                 echo "正在分批推送目录: $dir"
-                git add "$dir"
+                git add -A "$dir" || true
                 git diff --quiet && git diff --staged --quiet || (git commit -m "chore: sync $dir" && git push)
               fi
             done
           fi
 
-          # 2. 最后提交本地归档目录以及生成的 Packages / Release 索引文件
-          git add .
+          # 2. 统一提交并推送已删除的旧目录、local_debs 以及生成的索引文件
+          git add -A
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update packages index" && git push)
+

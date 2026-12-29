@@ -27,7 +27,7 @@ UPSTREAM_REPOS = {
     "刀刀源": "https://xiangfeidexiaohuo.github.io/",
     #"lenglengyu源": "https://lenglengyu.com/",
     "季伯之家源": "https://sini921.github.io", 
-    "CyPwn源": "https://repo.cypwn.xyz/",
+    #"CyPwn源": "https://repo.cypwn.xyz/",
     "搬运工源": "https://byg.iosios.net/",
 }
 
@@ -41,11 +41,13 @@ MAX_FILE_SIZE_MB = 95
 MAX_WORKERS = 8
 
 HEADERS = {
-    "User-Agent": "Sileo/2.5 CoreFoundation/1946.102 Darwin/22.6.0",
+    "User-Agent": "Cydia/1.1.36 CFNetwork/1404.0.5 Darwin/22.3.0",
     "X-Machine": "iPhone14,2",
     "X-Unique-ID": "8843d7f92416211de9ebb963ff4ce28125932878",
     "X-Firmware": "16.5",
+    "Referer": "https://byg.iosios.net/",
 }
+
 
 def get_hashes(filepath):
     md5 = hashlib.md5()

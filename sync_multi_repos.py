@@ -33,17 +33,8 @@ DEFAULT_HEADERS = {
 # 2. 上游源列表（支持针对特定源独立配置请求头、线程数、超时和体积限制）
 # ==========================================
 UPSTREAM_REPOS = {
-    "电话助手源": {
-        "url": "https://apt.htv123.com/",
-    },
-    "老牌猫源": {
-        "url": "https://apt.25mao.com/",
-    },
     "px86源": {
         "url": "https://repo.px86.dev/",
-    },
-    "Hello真皮源": {
-        "url": "https://rootless.002599.xyz/",
     },
     "iosdump源": {
         "url": "https://iosdumpzzz.github.io/iosdump.repo/",
@@ -73,25 +64,9 @@ UPSTREAM_REPOS = {
             "X-Firmware": "16.5",
         },
     },
-    "季伯之家源": {
-        "url": "https://sini921.github.io",
-    },
     "CyPwn源": {
         "url": "https://repo.cypwn.xyz/",
         "max_new": 500,
-    },
-    "搬运工源": {
-        "url": "https://byg.iosios.net/",
-        "workers": 1,
-        "delay": 0.5,
-        "timeout": (10, 30),
-        "max_new": 500,
-        "headers": {
-            "User-Agent": "Sileo/2.5 CoreFoundation/1946.102 Darwin/22.6.0",
-            "X-Machine": "iPhone14,2",
-            "X-Unique-ID": "0000000000000000000000000000000000000000",
-            "X-Firmware": "16.5",
-        },
     },
 }
 

@@ -64,10 +64,6 @@ UPSTREAM_REPOS = {
             "X-Firmware": "16.5",
         },
     },
-    "CyPwn源": {
-        "url": "https://repo.cypwn.xyz/",
-        "max_new": 500,
-    },
 }
 
 def get_hashes(filepath):
